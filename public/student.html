@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yes Sir • Student Portal</title>
+  <link href="styles.css?v=2025-09-15-1" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Favicon - Static PNG files for better browser compatibility -->
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+  <link rel="shortcut icon" href="/favicon.ico" />
+
+  <!-- Fallback SVG favicon -->
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+
+  <!-- Safari/Apple favicon helpers -->
+  <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#4a90e2" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/favicon-48x48.png" />
+  <style>
+    body {
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #667eea 100%);
+    }
+
+    .student-container {
+      max-width: 960px;
+      margin: 2rem auto;
+      padding: 1rem;
+    }
+
+    .student-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .student-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .mini-stat {
+      background: linear-gradient(135deg, #f8faff 0%, #e8f0ff 100%);
+      border: 1px solid #e8f0ff;
+      border-radius: 12px;
+      padding: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .mini-stat .icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #4a90e2, #357abd);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .records-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      background: #fff;
+      border: 1px solid #e8f0ff;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .records-table th,
+    .records-table td {
+      padding: 0.75rem 0.9rem;
+      border-bottom: 1px solid #eef2ff;
+      text-align: left;
+    }
+
+    .badge {
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .badge.present {
+      background: #e6fffa;
+      color: #0f766e;
+      border: 1px solid #99f6e4;
+    }
+
+    .badge.absent {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 600;
+      color: #1f2a44;
+      margin: 0.25rem 0 0.5rem;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+      color: #fff;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .search-row input {
+      padding: 0.7rem 0.9rem;
+      border: 2px solid #e1e9ff;
+      border-radius: 10px;
+      min-width: 220px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="student-container">
+    <div class="topbar">
+      <h1 style="display:flex;align-items:center;gap:0.5rem; margin:0;"><i class="fas fa-user-graduate"></i> Student
+        Portal</h1>
+      <a class="btn btn-outline" href="/" style="text-decoration:none"><i class="fas fa-home"></i> Back to App</a>
+    </div>
+
+    <div class="student-card">
+      <div class="search-row">
+        <input type="number" id="studentIdInput" placeholder="Enter Student ID (numeric)" />
+        <button class="btn btn-primary" id="loadBtn"><i class="fas fa-search"></i> Load</button>
+      </div>
+
+      <div id="studentSummary" style="display:none; margin-top: 1rem;">
+        <div id="studentHeader" style="display:flex; align-items:center; justify-content:space-between;">
+          <div>
+            <h2 style="margin:0; color:#1f2a44;" id="studentName">Student</h2>
+            <div style="color:#64748b; font-size:0.95rem;" id="studentMeta">Class • Roll</div>
+          </div>
+          <div>
+            <span class="badge" id="attendanceRateBadge">0%</span>
+          </div>
+        </div>
+
+        <div class="summary-grid">
+          <div class="mini-stat">
+            <div class="icon"><i class="fas fa-calendar-check"></i></div>
+            <div>
+              <div style="color:#64748b; font-size:0.85rem;">Total Records</div>
+              <div id="statTotal" style="font-weight:700; font-size:1.2rem;">0</div>
+            </div>
+          </div>
+          <div class="mini-stat">
+            <div class="icon"><i class="fas fa-user-check"></i></div>
+            <div>
+              <div style="color:#64748b; font-size:0.85rem;">Present</div>
+              <div id="statPresent" style="font-weight:700; font-size:1.2rem;">0</div>
+            </div>
+          </div>
+          <div class="mini-stat">
+            <div class="icon"><i class="fas fa-user-times"></i></div>
+            <div>
+              <div style="color:#64748b; font-size:0.85rem;">Absent</div>
+              <div id="statAbsent" style="font-weight:700; font-size:1.2rem;">0</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:1rem;">
+          <div class="section-title"><i class="fas fa-list"></i> Recent Attendance</div>
+          <table class="records-table" id="recordsTable">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Session</th>
+                <th>Class</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Professional Enterprise Footer -->
+  <footer id="footer" class="footer footer-expanded">
+    <!-- Mini strip footer: small horizontal bar with key links -->
+    <div class="footer-mini">
+      <div class="footer-mini-inner">
+        <div class="footer-mini-brand">
+          <div class="mini-logo"><i class="fas fa-graduation-cap"></i></div>
+          <div class="mini-title">Yes Sir</div>
+        </div>
+        <div class="footer-mini-nav">
+          <a href="#">Company</a>
+          <span class="separator">•</span>
+          <a href="#">Help</a>
+          <span class="separator">•</span>
+          <a href="#">About Us</a>
+          <span class="separator">•</span>
+          <a href="#">API Documentation</a>
+        </div>
+        <div class="footer-mini-social">
+          <a href="#" aria-label="GitHub" title="GitHub"><i class="fab fa-github"></i></a>
+          <a href="#" aria-label="YouTube" title="YouTube"><i class="fab fa-youtube"></i></a>
+          <a href="#" aria-label="LinkedIn" title="LinkedIn"><i class="fab fa-linkedin"></i></a>
+          <a href="#" aria-label="Twitter" title="Twitter"><i class="fab fa-twitter"></i></a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-content">
+      <div class="footer-brand">
+        <a href="#" class="footer-logo-link" aria-label="Yes Sir Home">
+          <div class="footer-logo">
+            <div class="footer-logo-icon">
+              <i class="fas fa-graduation-cap"></i>
+            </div>
+            <div class="footer-brand-text">
+              <h3>Yes Sir</h3>
+              <p>Advanced Attendance Management</p>
+            </div>
+          </div>
+        </a>
+        <div class="footer-social">
+          <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin"></i></a>
+          <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+          <a href="#" aria-label="GitHub"><i class="fab fa-github"></i></a>
+          <a href="#" aria-label="Email"><i class="far fa-envelope"></i></a>
+        </div>
+      </div>
+      <div class="footer-links">
+        <div class="footer-section">
+          <h4>Product</h4>
+          <ul>
+            <li><a href="#">Features</a></li>
+            <li><a href="#">Voice Recognition</a></li>
+            <li><a href="#">Analytics</a></li>
+            <li><a href="#">Integrations</a></li>
+            <li><a href="#">API Documentation</a></li>
+          </ul>
+        </div>
+        <div class="footer-section">
+          <h4>Resources</h4>
+          <ul>
+            <li><a href="#">Help Center</a></li>
+            <li><a href="#">User Guide</a></li>
+            <li><a href="#">Video Tutorials</a></li>
+            <li><a href="#">System Status</a></li>
+            <li><a href="#">Release Notes</a></li>
+          </ul>
+        </div>
+        <div class="footer-section">
+          <h4>Company</h4>
+          <ul>
+            <li><a href="#">About Us</a></li>
+            <li><a href="#">Contact</a></li>
+            <li><a href="#">Careers</a></li>
+            <li><a href="#">Partners</a></li>
+            <li><a href="#">Press Kit</a></li>
+          </ul>
+        </div>
+        <div class="footer-section">
+          <h4>Legal</h4>
+          <ul>
+            <li><a href="#">Privacy Policy</a></li>
+            <li><a href="#">Terms of Service</a></li>
+            <li><a href="#">Data Processing</a></li>
+            <li><a href="#">Cookie Policy</a></li>
+            <li><a href="#">Compliance</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-bottom-content center">
+        <div class="brand-inline">
+          <span class="brand-icon"><i class="fas fa-graduation-cap"></i></span>
+          <span class="brand-text">Yes Sir</span>
+        </div>
+        <div class="footeropyright">
+          <p>©AlgoBreakers. | 2025 | All rights reserved</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="student.js?v=2025-09-15-1"></script>
+</body>
+
+</html>

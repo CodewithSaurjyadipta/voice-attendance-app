@@ -1,0 +1,98 @@
+version: '3.8'
+
+services:
+  # MySQL Database Service
+  mysql:
+    image: mysql:8.0
+    container_name: voice_attendance_mysql
+    restart: always
+    environment:
+      MYSQL_DATABASE: voice_attendance
+      MYSQL_ROOT_PASSWORD: rootpassword123
+      MYSQL_USER: voiceuser
+      MYSQL_PASSWORD: voicepass123
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    networks:
+      - voice_attendance_network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+      interval: 30s
+
+  # Voice Attendance Application
+  app:
+    build: .
+    container_name: voice_attendance_app
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: voice_attendance
+      DB_USER: voiceuser
+      DB_PASSWORD: voicepass123
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
+    volumes:
+      - ./uploads:/usr/src/app/uploads
+      - ./public:/usr/src/app/public
+    networks:
+      - voice_attendance_network
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  # Caddy reverse proxy for HTTPS (optional, for VPS deployment)
+  caddy:
+    image: caddy:2
+    container_name: voice_attendance_caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+    networks:
+      - voice_attendance_network
+
+  # phpMyAdmin (optional - for database management)
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin:latest
+    container_name: voice_attendance_phpmyadmin
+    restart: always
+    ports:
+      - "8080:80"
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+      PMA_USER: voiceuser
+      PMA_PASSWORD: voicepass123
+      MYSQL_ROOT_PASSWORD: rootpassword123
+    networks:
+      - voice_attendance_network
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+volumes:
+  mysql_data:
+    driver: local
+  caddy_data:
+    driver: local
+  caddy_config:
+    driver: local
+
+networks:
+  voice_attendance_network:
+    driver: bridge

@@ -1,0 +1,48 @@
+
+<!DOCTYPE html>
+<html>
+<head><title>Favicon Generator</title></head>
+<body>
+<canvas id="canvas" width="32" height="32"></canvas>
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+function drawIcon(size) {
+  canvas.width = canvas.height = size;
+  const radius = Math.round(size * 0.22);
+  
+  // Background
+  const gradient = ctx.createLinearGradient(0, 0, size, size);
+  gradient.addColorStop(0, '#4a90e2');
+  gradient.addColorStop(1, '#8b5cf6');
+  ctx.fillStyle = gradient;
+  
+  ctx.beginPath();
+  ctx.roundRect(0, 0, size, size, radius);
+  ctx.fill();
+  
+  // Text
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = `bold ${Math.round(size * 0.44)}px Arial, sans-serif`;
+  ctx.fillText('ET', size / 2, size / 2);
+  
+  return canvas.toDataURL('image/png');
+}
+
+// Generate and download
+[16, 32, 48].forEach(size => {
+  const dataUrl = drawIcon(size);
+  const a = document.createElement('a');
+  a.download = `favicon-${size}x${size}.png`;
+  a.href = dataUrl;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+});
+</script>
+</body>
+</html>
+  

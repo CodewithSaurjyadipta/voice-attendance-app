@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yes Sir • Admin Overview</title>
+  <link rel="stylesheet" href="styles.css?v=2025-09-15-1" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Favicon - Static PNG files for better browser compatibility -->
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+  <link rel="shortcut icon" href="/favicon.ico" />
+
+  <!-- Fallback SVG favicon -->
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+
+  <!-- Safari/Apple favicon helpers -->
+  <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#4a90e2" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/favicon-48x48.png" />
+</head>
+
+<body class="admin-page">
+  <div class="app-container">
+    <header class="header">
+      <div class="header-content">
+        <div class="header-left">
+          <div class="logo">
+            <div class="logo-icon"><i class="fas fa-graduation-cap"></i></div>
+            <div class="logo-text">
+              <span class="logo-title">Yes Sir</span>
+              <span class="logo-subtitle">Admin Console</span>
+            </div>
+          </div>
+        </div>
+        <div class="header-right">
+          <button class="btn btn-outline" id="adminCollapseSidebarBtn" title="Toggle Sidebar">
+            <i class="fas fa-grip-lines"></i>
+          </button>
+          <div class="profile-section" id="adminUniversityProfile" title="University Profile">
+            <div class="header-profile-avatar" id="universityAvatar">
+              <div class="header-avatar-placeholder"><i class="fas fa-university"></i></div>
+            </div>
+            <div class="teacher-details">
+              <div class="teacher-name" id="universityName">Yes Sir University</div>
+              <div class="teacher-role">Admin</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="admin-body">
+      <!-- Admin Sidebar -->
+      <aside class="sidebar">
+        <div class="sidebar-content">
+          <div class="nav-sections">
+            <div class="nav-section">
+              <div class="nav-item active" data-admin-section="overview" data-tooltip="Overview">
+                <i class="fas fa-gauge"></i>
+              </div>
+              <div class="nav-item" data-admin-section="university" data-tooltip="University Management System">
+                <i class="fas fa-sitemap"></i>
+              </div>
+              <div class="nav-item" data-admin-section="programs" data-tooltip="All Programs">
+                <i class="fas fa-layer-group"></i>
+              </div>
+              <div class="nav-item" data-admin-section="teachers" data-tooltip="Teacher Management">
+                <i class="fas fa-user-tie"></i>
+              </div>
+              <div class="nav-item" data-admin-section="courses" data-tooltip="Courses Management">
+                <i class="fas fa-book"></i>
+              </div>
+              <div class="nav-item" data-admin-section="attendance" data-tooltip="Attendance Management">
+                <i class="fas fa-user-check"></i>
+              </div>
+            </div>
+          </div>
+          <div class="nav-section-bottom">
+            <div class="nav-item" id="adminLogoutSideBtn" data-tooltip="Logout">
+              <i class="fas fa-sign-out-alt"></i>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Admin Main -->
+      <main class="main-content" style="flex:1;padding: 1rem 1.25rem;">
+        <!-- University Management -->
+        <section id="adminUniversitySection" class="content-section" style="display:none;">
+          <div class="analytics-card full-width">
+            <div class="card-header" style="display:flex;align-items:center;justify-content:space-between;">
+              <h3><i class="fas fa-sitemap"></i> University Management System</h3>
+              <div>
+                <button class="btn btn-outline btn-sm" id="viewAllStudentsBtnUM"><i class="fas fa-user-graduate"></i>
+                  View All Students</button>
+                <button class="btn btn-danger btn-sm" id="clearAcademicDataBtn" style="margin-left: 0.5rem;"><i
+                    class="fas fa-trash-alt"></i> Clear All Academic Data</button>
+              </div>
+            </div>
+            <div class="card-content">
+              <div class="table-container" style="padding:0.75rem;">
+                <div class="admin-um-grid">
+                  <div class="admin-card">
+                    <h4 class="admin-card-title"><i class="fas fa-building"></i> Introduce Department</h4>
+                    <input id="adminUMDeptName" class="input admin-input" placeholder="Department name" />
+                    <button class="btn btn-primary btn-sm" id="createUMDeptBtn" style="margin-top:0.5rem;"><i
+                        class="fas fa-plus"></i> Add Department</button>
+                  </div>
+                  <div class="admin-card">
+                    <h4 class="admin-card-title"><i class="fas fa-layer-group"></i> Introduce Programs</h4>
+                    <select id="adminUMProgramDept" class="admin-input">
+                      <option value="">Select department...</option>
+                    </select>
+                    <input id="adminUMProgramName" class="input admin-input" placeholder="Program name" />
+                    <button class="btn btn-primary btn-sm" id="createUMProgramBtn" style="margin-top:0.5rem;"><i
+                        class="fas fa-plus"></i> Add Program</button>
+                  </div>
+                  <div class="admin-card">
+                    <h4 class="admin-card-title"><i class="fas fa-book"></i> Introduce Courses</h4>
+                    <select id="adminUMCourseDept" class="admin-input">
+                      <option value="">Select department...</option>
+                    </select>
+                    <select id="adminUMCourseProgram" class="admin-input">
+                      <option value="">Select program...</option>
+                    </select>
+                    <select id="adminUMCourseSemester" class="admin-input">
+                      <option value="">Select semester...</option>
+                      <option>1</option>
+                      <option>2</option>
+                      <option>3</option>
+                      <option>4</option>
+                      <option>5</option>
+                      <option>6</option>
+                      <option>7</option>
+                      <option>8</option>
+                    </select>
+                    <input id="adminUMCourseName" class="input admin-input" placeholder="Course name" />
+                    <button class="btn btn-primary btn-sm" id="createUMCourseBtn" style="margin-top:0.5rem;"><i
+                        class="fas fa-plus"></i> Add Course</button>
+                  </div>
+                  <div class="admin-card">
+                    <h4 class="admin-card-title"><i class="fas fa-user-graduate"></i> Map Students</h4>
+                    <div class="admin-inline-fields">
+                      <select id="mapUMDept" class="admin-input">
+                        <option value="">Dept</option>
+                      </select>
+                      <select id="mapUMProgram" class="admin-input">
+                        <option value="">Program</option>
+                      </select>
+                      <select id="mapUMSemester" class="admin-input">
+                        <option value="">Sem</option>
+                        <option>1</option>
+                        <option>2</option>
+                        <option>3</option>
+                        <option>4</option>
+                        <option>5</option>
+                        <option>6</option>
+                        <option>7</option>
+                        <option>8</option>
+                      </select>
+                      <input type="file" id="mapUMStudentsFile" accept=".xlsx,.xls" class="admin-input-file" />
+                      <button class="btn btn-outline btn-sm" id="uploadUMStudentsBtn"><i class="fas fa-upload"></i>
+                        Upload & Map</button>
+                      <button type="button" class="btn btn-outline btn-sm" id="downloadStudentMapTemplateBtn"
+                        title="Download Excel template for student mapping"><i class="fas fa-file-excel"></i> Download
+                        Student Mapping Template</button>
+                    </div>
+                    <div id="mapUMStudentsStatus" class="admin-hint"></div>
+                  </div>
+                  <div class="admin-card admin-span-full">
+                    <h4 class="admin-card-title"><i class="fas fa-chalkboard-teacher"></i> Map Teachers to Course</h4>
+                    <div class="admin-inline-fields">
+                      <select id="teacherUMDept" class="admin-input">
+                        <option value="">Dept</option>
+                      </select>
+                      <select id="teacherUMProgram" class="admin-input">
+                        <option value="">Program</option>
+                      </select>
+                      <select id="teacherUMSemester" class="admin-input">
+                        <option value="">Sem</option>
+                        <option>1</option>
+                        <option>2</option>
+                        <option>3</option>
+                        <option>4</option>
+                        <option>5</option>
+                        <option>6</option>
+                        <option>7</option>
+                        <option>8</option>
+                      </select>
+                      <select id="teacherUMCourse" class="admin-input">
+                        <option value="">Course</option>
+                      </select>
+                      <input id="teacherUMUserId" class="input admin-input" placeholder="Teacher User ID" />
+                      <input id="teacherUMName" class="input admin-input" placeholder="Teacher Name" />
+                      <button class="btn btn-primary btn-sm" id="addUMTeacherToCourseBtn"><i class="fas fa-plus"></i>
+                        Map</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Overview -->
+        <section id="adminOverviewSection" class="content-section active">
+          <div class="dashboard-header" style="margin-bottom: 1rem;">
+            <h1><i class="fas fa-user-shield"></i> Administrator Dashboard</h1>
+            <p>Key metrics and management tools</p>
+          </div>
+          <div class="quick-stats" id="adminStatsGrid">
+            <div class="stat-card">
+              <div class="stat-icon"><i class="fas fa-building"></i></div>
+              <div class="stat-details"><span class="stat-value" id="statDepartments">0</span><span
+                  class="stat-label">Departments</span></div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon"><i class="fas fa-layer-group"></i></div>
+              <div class="stat-details"><span class="stat-value" id="statPrograms">0</span><span
+                  class="stat-label">Programs</span></div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon"><i class="fas fa-book"></i></div>
+              <div class="stat-details"><span class="stat-value" id="statCourses">0</span><span
+                  class="stat-label">Courses</span></div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon"><i class="fas fa-chalkboard-teacher"></i></div>
+              <div class="stat-details"><span class="stat-value" id="statTeachers">0</span><span
+                  class="stat-label">Teachers</span></div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon"><i class="fas fa-user-graduate"></i></div>
+              <div class="stat-details"><span class="stat-value" id="statStudents">0</span><span
+                  class="stat-label">Students</span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Programs -->
+        <section id="adminProgramsSection" class="content-section" style="display:none;">
+          <div class="analytics-card full-width">
+            <div class="card-header" style="display:flex;align-items:center;justify-content:space-between;">
+              <h3><i class="fas fa-layer-group"></i> Programs</h3>
+              <div>
+                <select id="quickProgramDept">
+                  <option value="">Select Dept</option>
+                </select>
+                <input id="quickProgramName" class="input" placeholder="New program name"
+                  style="padding:0.5rem;border:1px solid #ddd;border-radius:8px;" />
+                <button id="addProgramBtn" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Add</button>
+                <input id="programSearch" class="input" placeholder="Search programs..."
+                  style="padding:0.5rem;border:1px solid #ddd;border-radius:8px;margin-left:0.5rem;" />
+                <button id="exportProgramsCsv" class="btn btn-outline btn-sm" style="margin-left:0.5rem;"><i
+                    class="fas fa-download"></i> Export CSV</button>
+              </div>
+            </div>
+            <div class="card-content">
+              <div class="table-container">
+                <table class="analytics-table" id="programsTable">
+                  <thead>
+                    <tr>
+                      <th data-sort="department_name">Department</th>
+                      <th data-sort="program_name">Program</th>
+                      <th data-sort="courses_count"># Courses</th>
+                      <th data-sort="students_count"># Students</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="programsBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Teachers -->
+        <section id="adminTeachersSection" class="content-section" style="display:none;">
+          <div class="analytics-card full-width">
+            <div class="card-header" style="display:flex;align-items:center;justify-content:space-between;">
+              <h3><i class="fas fa-chalkboard-teacher"></i> Teachers</h3>
+              <div>
+                <input id="teacherSearch" class="input" placeholder="Search teachers..."
+                  style="padding:0.5rem;border:1px solid #ddd;border-radius:8px;" />
+                <button id="exportTeachersCsv" class="btn btn-outline btn-sm" style="margin-left:0.5rem;"><i
+                    class="fas fa-download"></i> Export CSV</button>
+              </div>
+            </div>
+            <div class="card-content">
+              <div class="table-container">
+                <div style="margin-bottom:0.5rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
+                  <input id="quickTeacherId" class="input" placeholder="Teacher ID"
+                    style="padding:0.5rem;border:1px solid #ddd;border-radius:8px;" />
+                  <input id="quickTeacherName" class="input" placeholder="Full Name"
+                    style="padding:0.5rem;border:1px solid #ddd;border-radius:8px;" />
+                  <input id="quickTeacherEmail" class="input" placeholder="Email"
+                    style="padding:0.5rem;border:1px solid #ddd;border-radius:8px;" />
+                  <input id="quickTeacherPhone" class="input" placeholder="Phone"
+                    style="padding:0.5rem;border:1px solid #ddd;border-radius:8px;" />
+                  <input id="quickTeacherDept" class="input" placeholder="Department"
+                    style="padding:0.5rem;border:1px solid #ddd;border-radius:8px;" />
+                  <input id="quickTeacherSubject" class="input" placeholder="Subject"
+                    style="padding:0.5rem;border:1px solid #ddd;border-radius:8px;" />
+                  <input id="quickTeacherPassword" type="password" class="input" placeholder="Password"
+                    style="padding:0.5rem;border:1px solid #ddd;border-radius:8px;" />
+                  <button id="addTeacherQuickBtn" class="btn btn-primary btn-sm"><i class="fas fa-user-plus"></i>
+                    Add</button>
+                </div>
+                <table class="analytics-table" id="teachersTable">
+                  <thead>
+                    <tr>
+                      <th data-sort="id">ID</th>
+                      <th data-sort="name">Name</th>
+                      <th data-sort="email">Email</th>
+                      <th data-sort="department">Department</th>
+                      <th data-sort="subject">Subject</th>
+                      <th data-sort="role">Role</th>
+                      <th data-sort="sessions_count">Sessions</th>
+                      <th data-sort="attendance_records">Attendance Records</th>
+                    </tr>
+                  </thead>
+                  <tbody id="teachersBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Courses -->
+        <section id="adminCoursesSection" class="content-section" style="display:none;">
+          <div class="analytics-card full-width">
+            <div class="card-header" style="display:flex;align-items:center;justify-content:space-between;">
+              <h3><i class="fas fa-book"></i> Courses</h3>
+              <div>
+                <select id="coursesDeptFilter">
+                  <option value="">All Depts</option>
+                </select>
+                <select id="coursesProgramFilter">
+                  <option value="">All Programs</option>
+                </select>
+                <select id="coursesSemesterFilter">
+                  <option value="">All Semesters</option>
+                  <option>1</option>
+                  <option>2</option>
+                  <option>3</option>
+                  <option>4</option>
+                  <option>5</option>
+                  <option>6</option>
+                  <option>7</option>
+                  <option>8</option>
+                </select>
+                <input id="courseSearch" class="input" placeholder="Search courses..."
+                  style="padding:0.5rem;border:1px solid #ddd;border-radius:8px;" />
+                <button id="exportCoursesCsv" class="btn btn-outline btn-sm" style="margin-left:0.5rem;"><i
+                    class="fas fa-download"></i> Export CSV</button>
+              </div>
+            </div>
+            <div class="card-content">
+              <div class="table-container">
+                <table class="analytics-table" id="coursesTable">
+                  <thead>
+                    <tr>
+                      <th data-sort="department_name">Department</th>
+                      <th data-sort="program_name">Program</th>
+                      <th data-sort="semester">Semester</th>
+                      <th data-sort="course_name">Course</th>
+                      <th data-sort="teachers_count"># Teachers</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="coursesBody"></tbody>
+                </table>
+                <div style="margin-top:0.75rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
+                  <select id="quickCourseDept">
+                    <option value="">Dept</option>
+                  </select>
+                  <select id="quickCourseProgram">
+                    <option value="">Program</option>
+                  </select>
+                  <select id="quickCourseSemester">
+                    <option value="">Sem</option>
+                    <option>1</option>
+                    <option>2</option>
+                    <option>3</option>
+                    <option>4</option>
+                    <option>5</option>
+                    <option>6</option>
+                    <option>7</option>
+                    <option>8</option>
+                  </select>
+                  <input id="quickCourseName" class="input" placeholder="New course name"
+                    style="padding:0.5rem;border:1px solid #ddd;border-radius:8px;" />
+                  <button id="addCourseBtn" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Add
+                    Course</button>
+                </div>
+                <div id="courseMappingPanel"
+                  style="margin-top:1rem; border:1px solid #e2e8f0; border-radius:8px; padding:0.75rem;">
+                  <h4 style="margin:0 0 0.5rem 0;"><i class="fas fa-link"></i> Course-Teacher Mapping</h4>
+                  <div id="selectedCourseLabel" style="color:#555; margin-bottom: 0.5rem;">Select a course row to view
+                    mappings</div>
+                  <div id="courseTeachersList" style="display:flex; gap:0.5rem; flex-wrap:wrap;"></div>
+                  <div style="margin-top:0.5rem; display:flex; gap:0.5rem; align-items:center;">
+                    <input id="mapTeacherId" class="input" placeholder="Teacher ID"
+                      style="padding:0.5rem;border:1px solid #ddd;border-radius:8px;" />
+                    <input id="mapTeacherName" class="input" placeholder="Teacher Name"
+                      style="padding:0.5rem;border:1px solid #ddd;border-radius:8px;" />
+                    <button id="mapTeacherBtn" class="btn btn-outline btn-sm"><i class="fas fa-plus"></i> Map
+                      Teacher</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Attendance Management -->
+        <section id="adminAttendanceSection" class="content-section" style="display:none;">
+          <div class="analytics-card full-width">
+            <div class="card-header"
+              style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
+              <h3><i class="fas fa-user-check"></i> Attendance Management</h3>
+              <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
+                <input id="attSearch" class="input" placeholder="Search name or class..."
+                  style="padding:0.5rem;border:1px solid #ddd;border-radius:8px;" />
+                <select id="attStatusFilter" style="padding:0.5rem;border:1px solid #ddd;border-radius:8px;">
+                  <option value="">All Status</option>
+                  <option value="present">Present</option>
+                  <option value="absent">Absent</option>
+                </select>
+                <input type="date" id="attFrom" style="padding:0.5rem;border:1px solid #ddd;border-radius:8px;" />
+                <input type="date" id="attTo" style="padding:0.5rem;border:1px solid #ddd;border-radius:8px;" />
+                <button class="btn btn-outline btn-sm" id="attRefreshBtn"><i class="fas fa-sync"></i> Refresh</button>
+                <button id="exportAttendanceCsv" class="btn btn-outline btn-sm"><i class="fas fa-download"></i> Export
+                  CSV</button>
+              </div>
+            </div>
+            <div class="card-content">
+              <div class="table-container">
+                <table class="analytics-table" id="attendanceTable">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Class</th>
+                      <th>Session</th>
+                      <th>Roll</th>
+                      <th>Student</th>
+                      <th>Status</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="attendanceBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <footer id="footer" class="footer footer-expanded">
+      <!-- Mini strip footer: small horizontal bar with key links -->
+      <div class="footer-mini">
+        <div class="footer-mini-inner">
+          <div class="footer-mini-brand">
+            <div class="mini-logo"><i class="fas fa-graduation-cap"></i></div>
+            <div class="mini-title">Yes Sir</div>
+          </div>
+          <div class="footer-mini-nav">
+            <a href="#">Company</a>
+            <span class="separator">•</span>
+            <a href="#">Help</a>
+            <span class="separator">•</span>
+            <a href="#">About Us</a>
+            <span class="separator">•</span>
+            <a href="#">API Documentation</a>
+          </div>
+          <div class="footer-mini-social">
+            <a href="#" aria-label="GitHub" title="GitHub"><i class="fab fa-github"></i></a>
+            <a href="#" aria-label="YouTube" title="YouTube"><i class="fab fa-youtube"></i></a>
+            <a href="#" aria-label="LinkedIn" title="LinkedIn"><i class="fab fa-linkedin"></i></a>
+            <a href="#" aria-label="Twitter" title="Twitter"><i class="fab fa-twitter"></i></a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-content">
+        <div class="footer-brand">
+          <a href="#" class="footer-logo-link" aria-label="Yes Sir Home">
+            <div class="footer-logo">
+              <div class="footer-logo-icon">
+                <i class="fas fa-graduation-cap"></i>
+              </div>
+              <div class="footer-brand-text">
+                <h3>Yes Sir</h3>
+                <p>Advanced Attendance Management</p>
+              </div>
+            </div>
+          </a>
+          <div class="footer-social">
+            <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin"></i></a>
+            <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+            <a href="#" aria-label="GitHub"><i class="fab fa-github"></i></a>
+            <a href="#" aria-label="Email"><i class="far fa-envelope"></i></a>
+          </div>
+        </div>
+        <div class="footer-links">
+          <div class="footer-section">
+            <h4>Product</h4>
+            <ul>
+              <li><a href="#">Features</a></li>
+              <li><a href="#">Voice Recognition</a></li>
+              <li><a href="#">Analytics</a></li>
+              <li><a href="#">Integrations</a></li>
+              <li><a href="#">API Documentation</a></li>
+            </ul>
+          </div>
+          <div class="footer-section">
+            <h4>Resources</h4>
+            <ul>
+              <li><a href="#">Help Center</a></li>
+              <li><a href="#">User Guide</a></li>
+              <li><a href="#">Video Tutorials</a></li>
+              <li><a href="#">System Status</a></li>
+              <li><a href="#">Release Notes</a></li>
+            </ul>
+          </div>
+          <div class="footer-section">
+            <h4>Company</h4>
+            <ul>
+              <li><a href="#">About Us</a></li>
+              <li><a href="#">Contact</a></li>
+              <li><a href="#">Careers</a></li>
+              <li><a href="#">Partners</a></li>
+              <li><a href="#">Press Kit</a></li>
+            </ul>
+          </div>
+          <div class="footer-section">
+            <h4>Legal</h4>
+            <ul>
+              <li><a href="#">Privacy Policy</a></li>
+              <li><a href="#">Terms of Service</a></li>
+              <li><a href="#">Data Processing</a></li>
+              <li><a href="#">Cookie Policy</a></li>
+              <li><a href="#">Compliance</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-bottom-content center">
+          <div class="brand-inline">
+            <span class="brand-icon"><i class="fas fa-graduation-cap"></i></span>
+            <span class="brand-text">Yes Sir</span>
+          </div>
+          <div class="footeropyright">
+            <p>©AlgoBreakers. | 2025 | All rights reserved</p>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- University Profile Modal -->
+  <div id="universityProfileModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3><i class="fas fa-university"></i> Edit University Profile</h3>
+        <button class="modal-close" id="closeUniversityProfileModal">&times;</button>
+      </div>
+      <form id="universityProfileForm">
+        <div class="admin-um-grid" style="grid-template-columns: 1.2fr 0.8fr; gap: 1rem;">
+          <div>
+            <div class="input-group">
+              <label for="uniName">University Name</label>
+              <input id="uniName" class="admin-input" placeholder="Enter university name" />
+            </div>
+            <div class="input-group">
+              <label for="uniTagline">Tagline / Motto</label>
+              <input id="uniTagline" class="admin-input" placeholder="e.g., Learning For Life" />
+            </div>
+            <div class="input-group">
+              <label for="uniEmail">Email</label>
+              <input id="uniEmail" class="admin-input" type="email" placeholder="contact@example.edu" />
+            </div>
+            <div class="input-group">
+              <label for="uniPhone">Phone</label>
+              <input id="uniPhone" class="admin-input" placeholder="+1-555-0000" />
+            </div>
+            <div class="input-group">
+              <label for="uniWebsite">Website</label>
+              <input id="uniWebsite" class="admin-input" placeholder="https://www.example.edu" />
+            </div>
+            <div class="input-group">
+              <label for="uniAddress">Address</label>
+              <textarea id="uniAddress" class="admin-input" rows="3" placeholder="Street, City, State, ZIP"></textarea>
+            </div>
+          </div>
+          <div>
+            <div class="uni-avatar-wrap">
+              <div id="uniAvatarPreview" class="uni-avatar-preview"><i class="fas fa-university"></i></div>
+            </div>
+            <div class="input-group" style="margin-top:0.75rem;">
+              <label for="uniLogo">Profile Picture (Logo)</label>
+              <input id="uniLogo" type="file" accept="image/*" class="admin-input-file" />
+              <div class="admin-hint">Recommended: square image, PNG with transparent background.</div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" id="removeUniLogoBtn"><i class="fas fa-trash"></i> Remove
+            Logo</button>
+          <button type="button" class="btn btn-secondary" id="cancelUniProfileBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Safari Backup Script - loaded before admin.js to ensure global overrides work -->
+  <script>
+    // This must load BEFORE admin.js to override showToast globally
+    (function () {
+      console.log('Safari backup script loading...');
+
+      // Global Safari-compatible showToast override
+      window.safariShowToast = function (message, type) {
+        console.log('Safari global showToast called:', message, type);
+
+        var toastContainer = document.getElementById('toast-container');
+        if (!toastContainer) {
+          toastContainer = document.createElement('div');
+          toastContainer.id = 'toast-container';
+          toastContainer.style.cssText = 'position: fixed; top: 20px; right: 20px; z-index: 20000; max-width: 400px; pointer-events: none;';
+          document.body.appendChild(toastContainer);
+        }
+
+        var toast = document.createElement('div');
+        toast.style.cssText = 'position: relative; width: 100%; min-width: 300px; background: rgba(255, 255, 255, 0.98); border-radius: 12px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2); border: 1px solid rgba(255, 255, 255, 0.3); margin-bottom: 0.75rem; padding: 1rem 1.25rem; display: flex; align-items: center; gap: 0.75rem; opacity: 0; transform: translateX(100%); transition: all 0.3s ease; pointer-events: auto;';
+
+        var colors = { 'success': '#10b981', 'error': '#ef4444', 'warning': '#f59e0b', 'info': '#3b82f6' };
+        var color = colors[type] || colors['info'];
+        toast.style.borderTop = '4px solid ' + color;
+
+        var icons = { 'success': '✅', 'error': '❌', 'warning': '⚠️', 'info': 'ℹ️' };
+        var icon = icons[type] || icons['info'];
+
+        toast.innerHTML = icon + ' ' + message + ' <button onclick="this.parentElement.remove()" style="background:none;border:none;font-size:1.25rem;cursor:pointer;color:#666;margin-left:auto">×</button>';
+
+        toastContainer.appendChild(toast);
+
+        setTimeout(function () {
+          toast.style.opacity = '1';
+          toast.style.transform = 'translateX(0)';
+        }, 50);
+
+        setTimeout(function () {
+          if (toast.parentNode) {
+            toast.style.opacity = '0';
+            toast.style.transform = 'translateX(100%)';
+            setTimeout(function () {
+              if (toast.parentNode) toast.parentNode.removeChild(toast);
+            }, 300);
+          }
+        }, 10000);
+      };
+
+      // Override the global showToast function for Safari compatibility
+      if (/Safari/.test(navigator.userAgent) && !/Chrome/.test(navigator.userAgent)) {
+        console.log('Safari detected, overriding global showToast function');
+        window.showToast = window.safariShowToast;
+      }
+
+      // Backup functions
+      async function safariViewAllStudents() {
+        console.log('Safari backup viewAllStudents called');
+        window.safariShowToast('Loading all students...', 'info');
+
+        try {
+          const response = await fetch('/admin/students/all');
+          const students = await response.json();
+
+          if (response.ok && Array.isArray(students)) {
+            window.safariShowToast('Loaded ' + students.length + ' students successfully!', 'success');
+          } else {
+            window.safariShowToast('Failed to load students', 'error');
+          }
+        } catch (error) {
+          window.safariShowToast('Error loading students: ' + error.message, 'error');
+        }
+      }
+
+      async function safariClearAcademicData() {
+        console.log('Safari backup clearAcademicData called');
+
+        if (!confirm('WARNING: This will permanently delete ALL academic data. Are you sure?')) {
+          return;
+        }
+
+        window.safariShowToast('Clearing academic data...', 'info');
+
+        try {
+          const response = await fetch('/admin/clear-academic-data', { method: 'POST' });
+          const result = await response.json();
+
+          if (response.ok) {
+            window.safariShowToast(result.message || 'Academic data cleared successfully!', 'success');
+          } else {
+            window.safariShowToast(result.error || 'Failed to clear academic data', 'error');
+          }
+        } catch (error) {
+          window.safariShowToast('Error clearing data: ' + error.message, 'error');
+        }
+      }
+
+      // Backup: Create Department (Safari-only)
+      async function safariCreateDepartment() {
+        try {
+          var nameInput = document.getElementById('adminUMDeptName');
+          var name = (nameInput && nameInput.value) ? nameInput.value.trim() : '';
+          if (!name) { window.safariShowToast('Enter department name', 'warning'); return; }
+          const resp = await fetch('/admin/departments', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name }) });
+          if (!resp.ok) {
+            let err = 'Failed to add department';
+            try { const j = await resp.json(); if (j && j.error) err = j.error; } catch (_) { }
+            window.safariShowToast(err, 'error');
+            return;
+          }
+          if (nameInput) nameInput.value = '';
+          window.safariShowToast("Department '" + name + "' added successfully", 'success');
+        } catch (e) {
+          window.safariShowToast('Failed to add department', 'error');
+        }
+      }
+
+      // Backup: Create Program (Safari-only)
+      async function safariCreateProgram() {
+        try {
+          var deptSel = document.getElementById('adminUMProgramDept');
+          var progInput = document.getElementById('adminUMProgramName');
+          var deptName = deptSel ? deptSel.value : '';
+          var name = (progInput && progInput.value) ? progInput.value.trim() : '';
+          if (!deptName || !name) { window.safariShowToast('Select department and enter program name', 'warning'); return; }
+
+          // Resolve department id by name
+          const dres = await fetch('/admin/departments');
+          const depts = await dres.json();
+          const dept = Array.isArray(depts) ? depts.find(function (d) { return d.name === deptName; }) : null;
+          if (!dept) { window.safariShowToast('Invalid department selected', 'error'); return; }
+
+          const resp = await fetch('/admin/programs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ department_id: dept.id, name }) });
+          if (!resp.ok) {
+            let err = 'Failed to create program';
+            try { const j = await resp.json(); if (j && j.error) err = j.error; } catch (_) { }
+            window.safariShowToast(err, 'error');
+            return;
+          }
+          if (progInput) progInput.value = '';
+          window.safariShowToast("Program '" + name + "' added successfully to " + deptName, 'success');
+        } catch (e) {
+          window.safariShowToast('Failed to add program', 'error');
+        }
+      }
+
+      // Attach backup listeners
+      function attachSafariBackupListeners() {
+        console.log('Attaching Safari backup listeners...');
+
+        // Helper to safely bind exactly once, and only if main script didn't bind
+        function safeBind(btn, handler) {
+          if (!btn) return;
+          try {
+            if ((btn.dataset && (btn.dataset.bound === '1' || btn.dataset.safariBound === '1'))) return;
+            if (btn.dataset) btn.dataset.safariBound = '1';
+          } catch (_) { }
+          // Clear any inline onclick to avoid duplicates
+          btn.onclick = null;
+          btn.addEventListener('click', function (e) {
+            if (e && e.preventDefault) e.preventDefault();
+            if (e && e.stopPropagation) e.stopPropagation();
+            handler();
+            return false;
+          }, false);
+        }
+
+        setTimeout(function () {
+          const clearBtn = document.getElementById('clearAcademicDataBtn');
+          const viewBtn = document.getElementById('viewAllStudentsBtnUM');
+          const deptBtn = document.getElementById('createUMDeptBtn');
+          const progBtn = document.getElementById('createUMProgramBtn');
+
+          if (clearBtn) {
+            console.log('Safari backup: Clear button found');
+            clearBtn.style.pointerEvents = 'auto';
+            clearBtn.style.zIndex = '1000';
+            clearBtn.style.position = 'relative';
+            safeBind(clearBtn, safariClearAcademicData);
+          } else {
+            console.warn('Safari backup: Clear button not found');
+          }
+
+          if (viewBtn) {
+            console.log('Safari backup: View button found');
+            viewBtn.style.pointerEvents = 'auto';
+            viewBtn.style.zIndex = '1000';
+            viewBtn.style.position = 'relative';
+            safeBind(viewBtn, safariViewAllStudents);
+          } else {
+            console.warn('Safari backup: View button not found');
+          }
+
+          if (deptBtn) {
+            console.log('Safari backup: Create Dept button found');
+            safeBind(deptBtn, safariCreateDepartment);
+          } else {
+            console.warn('Safari backup: Create Dept button not found');
+          }
+
+          if (progBtn) {
+            console.log('Safari backup: Create Program button found');
+            safeBind(progBtn, safariCreateProgram);
+          } else {
+            console.warn('Safari backup: Create Program button not found');
+          }
+
+          console.log('Safari backup listeners attached');
+        }, 2000); // Wait 2 seconds for main script to load
+      }
+
+      // Initialize backup system
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', attachSafariBackupListeners);
+      } else {
+        attachSafariBackupListeners();
+      }
+
+      window.addEventListener('load', attachSafariBackupListeners);
+
+      console.log('Safari backup script loaded');
+    })();
+  </script>
+
+  <!-- Safari compatibility confirmed working - debug panel removed for normal use -->
+
+  <!-- Load main admin.js after Safari overrides are in place -->
+  <script src="admin.js?v=2025-09-15-1"></script>
+</body>
+
+</html>

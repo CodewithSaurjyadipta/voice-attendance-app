@@ -1,0 +1,1718 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice Attendance System</title>
+    <link rel="stylesheet" href="styles.css?v=2025-09-15-1">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Favicon - Static PNG files for better browser compatibility -->
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
+    <link rel="shortcut icon" href="/favicon.ico">
+
+    <!-- Fallback SVG favicon -->
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.socket.io/4.7.4/socket.io.min.js"></script>
+
+    <!-- Safari/Apple favicon helpers -->
+    <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#4a90e2">
+    <link rel="apple-touch-icon" sizes="180x180" href="/favicon-48x48.png">
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#4a90e2">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Yes Sir">
+
+    <!-- PWA Icons -->
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192x192.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="/icons/icon-192x192.png">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Enhanced Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="header-left">
+                    <div class="logo">
+                        <div class="logo-icon">
+                            <i class="fas fa-graduation-cap"></i>
+                        </div>
+                        <div class="logo-text">
+                            <span class="logo-title">Yes Sir</span>
+                            <span class="logo-subtitle">Voice Attendance System</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="header-center">
+                    <div class="system-status" id="systemStatus">
+                        <span class="status-dot online"></span>
+                        <span class="status-text">System Online</span>
+                    </div>
+                </div>
+
+                <div class="header-right">
+                    <div class="teacher-info" id="teacherInfo" style="display: none;">
+                        <div class="header-actions">
+                            <button class="btn btn-icon" id="notificationsBtn" title="Notifications">
+                                <i class="fas fa-bell"></i>
+                                <span class="notification-badge" id="notificationBadge" style="display: none;">0</span>
+                            </button>
+                            <a href="/student.html" class="btn btn-outline btn-sm" title="Student Portal">
+                                <i class="fas fa-user-graduate"></i> <span>Student Portal</span>
+                            </a>
+                            <button class="btn btn-outline btn-sm" id="adminBtn" style="display: none;">
+                                <i class="fas fa-cogs"></i> <span>Admin</span>
+                            </button>
+                        </div>
+
+                        <div class="header-profile-avatar" id="uniHeaderLogo" title="University Details"
+                            style="cursor:pointer;">
+                            <div class="header-avatar-placeholder"><i class="fas fa-university"></i></div>
+                        </div>
+
+                        <div class="profile-section" id="profileBtn">
+                            <div class="header-profile-avatar" id="headerProfileAvatar">
+                                <img id="headerProfileImage" src="" alt="Profile" style="display: none;">
+                                <div class="header-avatar-placeholder" id="headerAvatarPlaceholder">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                            </div>
+                            <div class="teacher-details">
+                                <span class="teacher-name" id="teacherName">Teacher Name</span>
+                                <span class="teacher-role" id="teacherRole">Teacher</span>
+                            </div>
+                            <i class="fas fa-chevron-down profile-dropdown"></i>
+                        </div>
+
+                        <!-- Logout moved to sidebar bottom-left -->
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Breadcrumb Navigation -->
+        <nav class="breadcrumb-nav" id="breadcrumbNav" style="display: none;">
+            <div class="breadcrumb-content">
+                <div class="breadcrumb-items" id="breadcrumbItems">
+                    <span class="breadcrumb-item active">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Dashboard</span>
+                    </span>
+                </div>
+                <div class="breadcrumb-actions">
+                    <button class="btn btn-sm btn-outline" id="sidebarSettingsBtn" title="Sidebar Settings">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline" id="collapseSidebarBtn" title="Toggle Sidebar">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Notifications Panel -->
+        <div class="notifications-panel" id="notificationsPanel" style="display: none;">
+            <div class="notifications-header">
+                <h3><i class="fas fa-bell"></i> Notifications</h3>
+                <button class="btn btn-sm btn-outline" id="markAllReadBtn">
+                    <i class="fas fa-check"></i> Mark All Read
+                </button>
+            </div>
+            <div class="notifications-content" id="notificationsContent">
+                <div class="notification-item" style="text-align: center; padding: 2rem; color: #666;">
+                    <i class="fas fa-bell-slash" style="font-size: 2rem; margin-bottom: 1rem; opacity: 0.5;"></i>
+                    <p>No notifications yet</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Sidebar -->
+        <div class="login-section" id="loginSection">
+            <div class="login-card">
+                <div class="login-header">
+                    <i class="fas fa-graduation-cap"></i>
+                    <h2>Yes Sir Login</h2>
+                    <p>Access your attendance management system</p>
+                </div>
+
+                <!-- Login Type Selector -->
+                <div class="login-type-selector">
+                    <button type="button" class="login-type-btn active" data-type="teacher">
+                        <i class="fas fa-user-tie"></i>
+                        <span>Teacher</span>
+                    </button>
+                    <button type="button" class="login-type-btn" data-type="admin">
+                        <i class="fas fa-user-shield"></i>
+                        <span>Admin</span>
+                    </button>
+                </div>
+
+                <form id="loginForm" novalidate>
+                    <div class="input-group">
+                        <label for="userId">User ID</label>
+                        <input type="text" id="userId" name="userId" required placeholder="Enter your ID">
+                    </div>
+                    <div class="input-group">
+                        <label for="userPassword">Password</label>
+                        <input type="password" id="userPassword" name="userPassword" required
+                            placeholder="Enter your password">
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-sign-in-alt"></i> <span id="loginButtonText">Login as Teacher</span>
+                    </button>
+                </form>
+
+                <div style="margin-top: 1rem; text-align:center;">
+                    <button class="btn btn-outline btn-sm" id="toggleSetPasswordBtn" type="button">
+                        <i class="fas fa-key"></i> First-time password setup
+                    </button>
+                </div>
+                <div id="setPasswordPanel"
+                    style="display:none;margin-top:0.75rem;border:1px dashed #ccc;padding:0.75rem;border-radius:8px;">
+                    <form id="setPasswordForm">
+                        <div class="form-row">
+                            <div class="input-group">
+                                <label for="setPasswordTeacherId">Teacher ID</label>
+                                <input type="text" id="setPasswordTeacherId" required placeholder="e.g., t123">
+                            </div>
+                            <div class="input-group">
+                                <label for="setPasswordNew">New Password</label>
+                                <input type="password" id="setPasswordNew" required>
+                            </div>
+                            <div class="input-group">
+                                <label for="setPasswordConfirm">Confirm Password</label>
+                                <input type="password" id="setPasswordConfirm" required>
+                            </div>
+                        </div>
+                        <div class="modal-actions" style="justify-content:flex-end;">
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Set
+                                Password</button>
+                        </div>
+                    </form>
+                    <p style="color:#666;margin-top:0.5rem;font-size:0.9rem;">
+                        Note: This only works for accounts created by admin with default password CHANGE_ME.
+                    </p>
+                </div>
+
+                <div class="demo-credentials">
+                    <div class="demo-section teacher-demo active">
+                        <h4>Teacher Demo</h4>
+                        <p>ID: <strong>teacher1</strong> | Password: <strong>demo123</strong></p>
+                    </div>
+                    <div class="demo-section admin-demo">
+                        <h4>Admin Demo</h4>
+                        <p>ID: <strong>admin</strong> | Password: <strong>admin123</strong></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Page -->
+        <div class="profile-page" id="profilePage" style="display: none;">
+            <div class="profile-container">
+                <div class="profile-header">
+                    <button class="btn btn-outline back-btn" id="backToMainBtn">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </button>
+                    <h1><i class="fas fa-user-circle"></i> Profile Management</h1>
+                </div>
+
+                <div class="profile-content-grid">
+                    <!-- Profile Avatar Section -->
+                    <div class="profile-avatar-section">
+                        <div class="avatar-upload-container">
+                            <div class="avatar-display" id="avatarDisplay">
+                                <img id="profileImage" src="" alt="Profile" style="display: none;">
+                                <div class="avatar-placeholder" id="avatarPlaceholder">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                            </div>
+                            <div class="avatar-upload-controls">
+                                <input type="file" id="profileImageInput" accept="image/*" hidden>
+                                <button class="btn btn-primary" id="uploadImageBtn">
+                                    <i class="fas fa-camera"></i> Upload Photo
+                                </button>
+                                <button class="btn btn-outline" id="removeImageBtn" style="display: none;">
+                                    <i class="fas fa-trash"></i> Remove
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="profile-basic-info">
+                            <h2 id="profileDisplayName">User Name</h2>
+                            <p>
+                                <span class="role-badge" id="profileDisplayRole">Teacher</span>
+                            </p>
+                            <p id="profileDisplayDepartment">Mathematics</p>
+                        </div>
+                    </div>
+
+                    <!-- Profile Form Section -->
+                    <div class="profile-form-section">
+                        <form id="profileUpdateForm">
+                            <div class="form-section">
+                                <h3><i class="fas fa-user"></i> Personal Information</h3>
+                                <div class="form-grid">
+                                    <div class="input-group">
+                                        <label for="profileName">Full Name</label>
+                                        <input type="text" id="profileName" name="name" required>
+                                    </div>
+                                    <div class="input-group">
+                                        <label for="profileEmail">Email Address</label>
+                                        <input type="email" id="profileEmail" name="email">
+                                    </div>
+                                    <div class="input-group">
+                                        <label for="profilePhone">Phone Number</label>
+                                        <input type="tel" id="profilePhone" name="phone">
+                                    </div>
+                                    <div class="input-group">
+                                        <label for="profileDepartment">Department</label>
+                                        <input type="text" id="profileDepartment" name="department">
+                                    </div>
+                                    <div class="input-group">
+                                        <label for="profileSubject">Subject/Specialization</label>
+                                        <input type="text" id="profileSubject" name="subject">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save"></i> Update Profile
+                                </button>
+                                <button type="button" class="btn btn-outline" id="resetProfileBtn">
+                                    <i class="fas fa-undo"></i> Reset Changes
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Statistics Section -->
+                    <div class="profile-stats-section">
+                        <h3><i class="fas fa-chart-bar"></i> Activity Statistics</h3>
+                        <div class="stats-cards">
+                            <div class="stat-card">
+                                <div class="stat-icon">
+                                    <i class="fas fa-calendar-check"></i>
+                                </div>
+                                <div class="stat-details">
+                                    <span class="stat-value" id="profileStatSessions">0</span>
+                                    <span class="stat-label">Sessions Conducted</span>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                                <div class="stat-details">
+                                    <span class="stat-value" id="profileStatAttendance">0</span>
+                                    <span class="stat-label">Attendance Records</span>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon">
+                                    <i class="fas fa-user-check"></i>
+                                </div>
+                                <div class="stat-details">
+                                    <span class="stat-value" id="profileStatPresent">0</span>
+                                    <span class="stat-label">Students Present</span>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <div class="stat-details">
+                                    <span class="stat-value member-since-date" id="profileMemberSince">9/9/2025</span>
+                                    <span class="stat-label">Member Since</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Sidebar -->
+        <nav class="sidebar" id="sidebar" style="display: none;">
+            <div class="sidebar-content">
+                <div class="nav-sections">
+                    <div class="nav-section">
+                        <div class="nav-item active" data-section="dashboard">
+                            <i class="fas fa-tachometer-alt"></i>
+                            <span>Dashboard</span>
+                        </div>
+                        <div class="nav-item" data-section="classes">
+                            <i class="fas fa-chalkboard-teacher"></i>
+                            <span>Class Management</span>
+                        </div>
+                        <div class="nav-item" data-section="students">
+                            <i class="fas fa-users"></i>
+                            <span>Student Management</span>
+                        </div>
+                        <div class="nav-item" data-section="recording">
+                            <i class="fas fa-microphone"></i>
+                            <span>Voice Recording</span>
+                        </div>
+                        <div class="nav-item" data-section="analytics">
+                            <i class="fas fa-chart-line"></i>
+                            <span>Analytics</span>
+                        </div>
+                        <div class="nav-item" data-section="history">
+                            <i class="fas fa-history"></i>
+                            <span>History</span>
+                        </div>
+                        <!-- Admin-only shortcuts -->
+                        <div class="nav-item admin-only" data-section="admin" style="display: none;"
+                            data-tooltip="University Mgmt">
+                            <i class="fas fa-cogs"></i>
+                            <span>University Mgmt</span>
+                        </div>
+                        <div class="nav-item admin-only" data-section="adminCourses" style="display: none;"
+                            data-tooltip="Courses">
+                            <i class="fas fa-book"></i>
+                            <span>Courses Mgmt</span>
+                        </div>
+                        <div class="nav-item admin-only" data-section="adminTeachers" style="display: none;"
+                            data-tooltip="Teachers">
+                            <i class="fas fa-user-tie"></i>
+                            <span>Teacher Mgmt</span>
+                        </div>
+                        <div class="nav-item admin-only" data-section="adminAttendance" style="display: none;"
+                            data-tooltip="Attendance">
+                            <i class="fas fa-user-check"></i>
+                            <span>Attendance Mgmt</span>
+                        </div>
+                    </div>
+
+                    <div class="nav-section nav-section-bottom">
+                        <div class="nav-item" data-section="profile">
+                            <i class="fas fa-user-circle"></i>
+                            <span>Profile</span>
+                        </div>
+                        <div class="nav-item" id="sidebarLogoutBtn" data-tooltip="Logout">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <div class="content-area" id="contentArea" style="display: none;">
+            <!-- Mobile Navigation Toggle -->
+            <button class="mobile-nav-toggle" id="mobileNavToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+
+            <!-- Main Content -->
+            <main class="main-content" id="mainContent">
+                <!-- Dashboard Section -->
+                <div class="content-section active" id="dashboardSection">
+                    <div class="dashboard-header">
+                        <h1><i class="fas fa-tachometer-alt"></i> Dashboard</h1>
+                        <p>Welcome to Yes Sir Voice Attendance System</p>
+                    </div>
+
+                    <!-- Quick Stats -->
+                    <div class="quick-stats">
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="stat-details">
+                                <span class="stat-value" id="dashTotalStudents">0</span>
+                                <span class="stat-label">Total Students</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-calendar-check"></i>
+                            </div>
+                            <div class="stat-details">
+                                <span class="stat-value" id="dashTotalSessions">0</span>
+                                <span class="stat-label">Sessions Today</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-user-check"></i>
+                            </div>
+                            <div class="stat-details">
+                                <span class="stat-value" id="dashAttendanceRate">0%</span>
+                                <span class="stat-label">Attendance Rate</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-chalkboard-teacher"></i>
+                            </div>
+                            <div class="stat-details">
+                                <span class="stat-value" id="dashActiveClasses">0</span>
+                                <span class="stat-label">Active Classes</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dashboard extras -->
+                    <div class="extras-grid">
+                        <div class="extras-card">
+                            <h3><i class="fas fa-bolt"></i> Quick Actions</h3>
+                            <div class="quick-actions">
+                                <button class="btn btn-outline" id="qaStartSession"><i class="fas fa-play"></i> Start
+                                    Session</button>
+                                <button class="btn btn-outline" id="qaManageStudents"><i class="fas fa-users"></i>
+                                    Manage Students</button>
+                                <button class="btn btn-outline" id="qaUploadAudio"><i class="fas fa-upload"></i> Upload
+                                    Audio</button>
+                                <button class="btn btn-outline" id="qaViewHistory"><i class="fas fa-history"></i> View
+                                    History</button>
+                            </div>
+                        </div>
+                        <div class="extras-card">
+                            <h3><i class="fas fa-clock"></i> Recent Activity</h3>
+                            <ul class="recent-activity" id="recentActivityList">
+                                <li>Loading...</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Classes Section -->
+                <div class="content-section" id="classesSection">
+                    <!-- Class Selection -->
+                    <section class="section">
+                        <div class="section-header">
+                            <h2><i class="fas fa-chalkboard-teacher"></i> Class Management</h2>
+                        </div>
+                        <div class="class-controls">
+                            <!-- Redesigned: Teacher selects mapped Department → Program → Semester → Course -->
+                            <div class="input-group">
+                                <label for="cmDept">Select Department</label>
+                                <select id="cmDept">
+                                    <option value="">Select department...</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label for="cmProgram">Select Program</label>
+                                <select id="cmProgram">
+                                    <option value="">Select program...</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label for="cmSemester">Semester</label>
+                                <select id="cmSemester">
+                                    <option value="">Select semester...</option>
+                                    <option value="1">1</option>
+                                    <option value="2">2</option>
+                                    <option value="3">3</option>
+                                    <option value="4">4</option>
+                                    <option value="5">5</option>
+                                    <option value="6">6</option>
+                                    <option value="7">7</option>
+                                    <option value="8">8</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label for="cmCourse">Select Course</label>
+                                <select id="cmCourse">
+                                    <option value="">Select course...</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label for="roomNumber">Room Number (optional)</label>
+                                <input type="text" id="roomNumber" placeholder="e.g., Room 101">
+                            </div>
+                            <button class="btn btn-primary" id="startSessionBtn">
+                                <i class="fas fa-play"></i> Start Session
+                            </button>
+                        </div>
+                    </section>
+
+                </div>
+
+                <!-- Recording Section -->
+                <div class="content-section" id="recordingSection">
+
+
+                    <!-- Voice Recording Section -->
+                    <section class="section" id="uploadSection" style="display: none;">
+                        <div class="section-header">
+                            <h2><i class="fas fa-microphone"></i> Voice Attendance Recording</h2>
+                            <p>Record attendance call in real-time with live transcript</p>
+                        </div>
+
+                        <!-- Primary Recording Option -->
+                        <div class="primary-recording-section">
+                            <div class="recording-controls">
+                                <button class="btn btn-primary btn-large" id="recordBtn">
+                                    <i class="fas fa-microphone"></i> <span>Start Voice Recording</span>
+                                </button>
+                                <button class="btn btn-secondary btn-large" id="pauseResumeBtn" style="display: none;">
+                                    <i class="fas fa-pause"></i> <span>Pause</span>
+                                </button>
+                                <div class="recording-info" id="recordingInfo" style="display: none;">
+                                    <div class="recording-status">
+                                        <div class="recording-indicator">
+                                            <div class="recording-dot-large"></div>
+                                            <span class="recording-label">RECORDING</span>
+                                        </div>
+                                        <div class="recording-timer">
+                                            <span id="recordingTime">00:00</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+
+                            <!-- Real-time Transcript -->
+                            <div class="realtime-transcript-card" id="realtimeTranscript" style="display: none;">
+                                <div class="transcript-header">
+                                    <h4><i class="fas fa-comment-dots"></i> Live Transcript</h4>
+                                    <div class="transcript-status" id="transcriptStatus">
+                                        <span class="status-indicator listening" id="statusIndicator">
+                                            <i class="fas fa-microphone"></i> Listening...
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="realtime-transcript-content" id="realtimeTranscriptContent">
+                                    <p class="transcript-placeholder">Start speaking to see live transcript...</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Alternative File Upload -->
+                        <div class="alternative-upload">
+                            <div class="section-divider">
+                                <span class="divider-text">OR</span>
+                            </div>
+                            <div class="upload-area-compact" id="uploadArea">
+                                <div class="upload-content">
+                                    <i class="fas fa-file-audio"></i>
+                                    <span>Upload pre-recorded audio file</span>
+                                    <input type="file" id="audioFile" accept="audio/*" hidden>
+                                    <button class="btn btn-outline btn-sm" id="browseBtn">
+                                        <i class="fas fa-upload"></i> Choose File
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Processing Status -->
+                    <div class="processing-status" id="processingStatus" style="display: none;">
+                        <div class="processing-content">
+                            <div class="spinner"></div>
+                            <h3>Processing Audio using Gemini 2.5 pro</h3>
+                            <p id="processingMessage">Analyzing voice attendance data</p>
+                        </div>
+                    </div>
+
+                    <!-- Attendance Results -->
+                    <section class="section" id="resultsSection" style="display: none;">
+                        <div class="section-header">
+                            <h2><i class="fas fa-list-check"></i> Attendance Results</h2>
+                            <div class="section-actions">
+                                <button class="btn btn-outline" id="editModeBtn">
+                                    <i class="fas fa-edit"></i> Edit Mode
+                                </button>
+                                <button class="btn btn-primary" id="saveAttendanceBtn">
+                                    <i class="fas fa-save"></i> Save to Database
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- AI Transcript -->
+                        <div class="transcript-card">
+                            <h3><i class="fas fa-comment-dots"></i> AI Transcript</h3>
+                            <div class="transcript-content" id="transcriptContent"></div>
+                        </div>
+
+                        <!-- Attendance Table -->
+                        <div class="attendance-card">
+                            <div class="attendance-header">
+                                <h3><i class="fas fa-users"></i> Detected Attendance</h3>
+                                <div class="attendance-stats">
+                                    <label class="toggle">
+                                        <input type="checkbox" id="useAiParsingToggle">
+                                        <span class="toggle-label">Use AI parsing</span>
+                                    </label>
+                                    <span class="stat present">Present: <span id="presentCount">0</span></span>
+                                    <span class="stat absent">Absent: <span id="absentCount">0</span></span>
+                                </div>
+                            </div>
+                            <div class="attendance-table-container">
+                                <table class="attendance-table" id="attendanceTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Roll Number</th>
+                                            <th>Student Name</th>
+                                            <th>Status</th>
+                                            <th class="edit-column">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="attendanceTableBody">
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Manual Entry -->
+                        <div class="manual-entry-card" id="manualEntryCard">
+                            <h3><i class="fas fa-user-plus"></i> Manual Entry</h3>
+                            <div class="manual-entry-form">
+                                <div class="input-group">
+                                    <input type="number" id="manualRollNumber" placeholder="Roll Number" min="1">
+                                </div>
+                                <div class="input-group">
+                                    <select id="manualStatus">
+                                        <option value="present">Present</option>
+                                        <option value="absent">Absent</option>
+                                    </select>
+                                </div>
+                                <button class="btn btn-primary" id="addManualEntryBtn">
+                                    <i class="fas fa-plus"></i> Add Entry
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+
+                </div>
+
+                <!-- Students Section -->
+                <div class="content-section" id="studentsSection">
+                    <!-- Student Management -->
+                    <section class="section">
+                        <div class="section-header">
+                            <h2><i class="fas fa-users-cog"></i> Student Management</h2>
+                            <div class="section-actions">
+                                <button class="btn btn-outline" id="viewAllStudentsBtn"
+                                    title="View All Registered Students">
+                                    <i class="fas fa-list"></i> View All
+                                </button>
+                                <select id="studentManagementClassFilter">
+                                    <option value="">All Classes</option>
+                                </select>
+                                <button class="btn btn-primary" id="addStudentBtn">
+                                    <i class="fas fa-user-plus"></i> Add Student
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Advanced Filters -->
+                        <div class="filters-bar" id="advancedStudentFilters"
+                            style="display:flex;gap:0.5rem;flex-wrap:wrap;margin:0.75rem 0;">
+                            <select id="filterDept">
+                                <option value="">Dept</option>
+                            </select>
+                            <select id="filterProgram">
+                                <option value="">Program</option>
+                            </select>
+                            <select id="filterSemester">
+                                <option value="">Semester</option>
+                                <option value="1">1</option>
+                                <option value="2">2</option>
+                                <option value="3">3</option>
+                                <option value="4">4</option>
+                                <option value="5">5</option>
+                                <option value="6">6</option>
+                                <option value="7">7</option>
+                                <option value="8">8</option>
+                            </select>
+                            <select id="filterCourse">
+                                <option value="">Course</option>
+                            </select>
+                            <select id="filterAttendance">
+                                <option value="">Attendance (All)</option>
+                                <option value=">=90">≥ 90%</option>
+                                <option value=">=75">≥ 75%</option>
+                                <option value="60-75">60% - 75%</option>
+                                <option value="<60">
+                                    < 60%</option>
+                            </select>
+                            <button class="btn btn-outline" id="applyStudentFiltersBtn"><i class="fas fa-filter"></i>
+                                Apply Filters</button>
+                            <button class="btn btn-outline" id="clearStudentFiltersBtn"><i class="fas fa-times"></i>
+                                Clear</button>
+                        </div>
+
+                        <!-- Class Filter Info -->
+                        <div class="filter-info" id="studentFilterInfo" style="margin-bottom: 1rem;">
+                            <span id="studentFilterText">Showing all students from all classes</span>
+                        </div>
+
+                        <div class="students-grid" id="studentsGrid">
+                            <!-- Students will be loaded here -->
+                        </div>
+                    </section>
+
+                </div>
+
+                <!-- Analytics Section -->
+                <div class="content-section" id="analyticsSection">
+                    <section class="section">
+                        <div class="section-header">
+                            <h2><i class="fas fa-chart-line"></i> Attendance Analytics</h2>
+                            <div class="section-actions">
+                                <select id="analyticsClass">
+                                    <option value="">All Classes</option>
+                                </select>
+                                <select id="analyticsTimeframe">
+                                    <option value="7">Last 7 days</option>
+                                    <option value="30" selected>Last 30 days</option>
+                                    <option value="90">Last 3 months</option>
+                                    <option value="365">Last year</option>
+                                </select>
+                                <button class="btn btn-primary" id="refreshAnalyticsBtn">
+                                    <i class="fas fa-refresh"></i> Refresh
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Student Search Bar -->
+                        <div class="student-search-bar" style="margin-bottom:1.5rem;">
+                            <div class="search-input-wrapper" style="position:relative;max-width:520px;">
+                                <i class="fas fa-search"
+                                    style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#888;"></i>
+                                <input type="text" id="studentSearchInput"
+                                    placeholder="Search student by name, roll no, enrollment no..."
+                                    style="width:100%;padding:12px 14px 12px 42px;border:2px solid var(--border-color,#e2e8f0);border-radius:12px;font-size:0.95rem;outline:none;transition:border-color 0.2s;"
+                                    autocomplete="off">
+                                <div id="studentSearchResults"
+                                    style="display:none;position:absolute;top:calc(100%+4px);left:0;right:0;background:#fff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,0.12);z-index:999;max-height:320px;overflow-y:auto;">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Analytics Summary Cards -->
+                        <div class="analytics-grid">
+                            <div class="analytics-card">
+                                <div class="card-header">
+                                    <h3><i class="fas fa-users"></i> Overall Statistics</h3>
+                                </div>
+                                <div class="card-content">
+                                    <div class="stat-item"><span class="stat-label">Total Students</span><span
+                                            class="stat-value" id="totalStudents">0</span></div>
+                                    <div class="stat-item"><span class="stat-label">Total Sessions</span><span
+                                            class="stat-value" id="totalSessions">0</span></div>
+                                    <div class="stat-item"><span class="stat-label">Average Attendance</span><span
+                                            class="stat-value" id="avgAttendance">0%</span></div>
+                                </div>
+                            </div>
+                            <div class="analytics-card">
+                                <div class="card-header">
+                                    <h3><i class="fas fa-calendar-check"></i> Attendance Rate</h3>
+                                </div>
+                                <div class="card-content">
+                                    <div class="progress-container">
+                                        <div class="progress-bar">
+                                            <div class="progress-fill" id="attendanceProgress" style="width:0%;"></div>
+                                        </div>
+                                        <span class="progress-text" id="attendancePercentage">0%</span>
+                                    </div>
+                                    <div class="attendance-breakdown">
+                                        <div class="breakdown-item present"><span class="breakdown-dot"></span><span
+                                                class="breakdown-label">Present</span><span class="breakdown-count"
+                                                id="totalPresent">0</span></div>
+                                        <div class="breakdown-item absent"><span class="breakdown-dot"></span><span
+                                                class="breakdown-label">Absent</span><span class="breakdown-count"
+                                                id="totalAbsent">0</span></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="analytics-card"
+                                style="background:linear-gradient(145deg,#ffffff,#f8fafc); border:none; box-shadow:0 10px 40px rgba(0,0,0,0.04); position:relative; overflow:hidden;">
+                                <div
+                                    style="position:absolute; top:-50px; right:-50px; width:150px; height:150px; background:radial-gradient(circle,rgba(99,102,241,0.08) 0%,rgba(0,0,0,0) 70%); border-radius:50%;">
+                                </div>
+                                <div class="card-header" style="border-bottom:none; padding-bottom:0;">
+                                    <h3 style="font-size:1.1rem; color:#1e293b;"><i class="fas fa-bolt"
+                                            style="color:#f59e0b;"></i> Performance Trends</h3>
+                                </div>
+                                <div class="card-content"
+                                    style="display:flex; flex-direction:column; gap:1rem; padding-top:1rem;">
+                                    <div style="background:rgba(255,255,255,0.7); backdrop-filter:blur(8px); border:1px solid rgba(226,232,240,0.8); border-radius:16px; padding:1.25rem; display:flex; justify-content:space-between; align-items:center; transition:transform 0.2s; box-shadow:0 2px 10px rgba(0,0,0,0.02);"
+                                        onmouseover="this.style.transform='translateY(-2px)'"
+                                        onmouseout="this.style.transform='none'">
+                                        <div>
+                                            <div
+                                                style="color:#64748b; font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:0.2rem;">
+                                                This Week</div>
+                                            <div style="font-size:1.6rem; font-weight:800; color:#0f172a;"
+                                                id="weekTrend">0%</div>
+                                        </div>
+                                        <div id="weekChange"
+                                            style="font-weight:700; background:#f1f5f9; color:#475569; padding:0.4rem 0.75rem; border-radius:20px; font-size:0.85rem;">
+                                            +0%</div>
+                                    </div>
+                                    <div style="background:rgba(255,255,255,0.7); backdrop-filter:blur(8px); border:1px solid rgba(226,232,240,0.8); border-radius:16px; padding:1.25rem; display:flex; justify-content:space-between; align-items:center; transition:transform 0.2s; box-shadow:0 2px 10px rgba(0,0,0,0.02);"
+                                        onmouseover="this.style.transform='translateY(-2px)'"
+                                        onmouseout="this.style.transform='none'">
+                                        <div>
+                                            <div
+                                                style="color:#64748b; font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:0.2rem;">
+                                                This Month</div>
+                                            <div style="font-size:1.6rem; font-weight:800; color:#0f172a;"
+                                                id="monthTrend">0%</div>
+                                        </div>
+                                        <div id="monthChange"
+                                            style="font-weight:700; background:#f1f5f9; color:#475569; padding:0.4rem 0.75rem; border-radius:20px; font-size:0.85rem;">
+                                            +0%</div>
+                                    </div>
+                                    <div style="background:linear-gradient(135deg,#4f46e5,#7c3aed); border-radius:16px; padding:1.25rem; display:flex; justify-content:space-between; align-items:center; color:#fff; box-shadow:0 10px 25px rgba(99,102,241,0.3); transition:transform 0.2s;"
+                                        onmouseover="this.style.transform='translateY(-2px)'"
+                                        onmouseout="this.style.transform='none'">
+                                        <div>
+                                            <div
+                                                style="color:rgba(255,255,255,0.8); font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:0.2rem;">
+                                                Best Day</div>
+                                            <div style="font-size:1rem; font-weight:600;" id="bestDay">-</div>
+                                        </div>
+                                        <div id="bestDayRate" style="font-weight:800; font-size:1.6rem;">0%</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="analytics-card full-width"
+                                style="border:none; box-shadow:0 10px 40px rgba(0,0,0,0.04); border-radius:20px; padding:0.5rem; background:#fff;">
+                                <div class="card-header" style="border-bottom:none;">
+                                    <h3 style="font-size:1.1rem; color:#1e293b;"><i class="fas fa-chart-area"
+                                            style="color:#3b82f6;"></i> Attendance Lifecycle</h3>
+                                </div>
+                                <div class="card-content">
+                                    <div class="chart-container" id="dailyChart" style="height:280px; width:100%;">
+                                        <canvas id="attendanceChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Department / Program / Semester Breakdown -->
+                        <div class="analytics-table-section" style="margin-top:2rem;">
+                            <div
+                                style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;">
+                                <h3><i class="fas fa-layer-group"></i> Department &amp; Program Breakdown</h3>
+                                <button class="btn btn-outline btn-sm" id="refreshProgramBreakdownBtn"><i
+                                        class="fas fa-sync"></i> Refresh</button>
+                            </div>
+                            <div id="programBreakdownContainer">
+                                <div style="text-align:center;padding:2rem;color:#888;"><i
+                                        class="fas fa-spinner fa-spin"></i> Loading...</div>
+                            </div>
+                        </div>
+
+                        <!-- Student Performance Table -->
+                        <div class="analytics-table-section" style="margin-top:2rem;">
+                            <h3><i class="fas fa-user-graduate"></i> Student Performance</h3>
+                            <div class="table-container">
+                                <table class="analytics-table" id="studentPerformanceTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Roll No.</th>
+                                            <th>Student Name</th>
+                                            <th>Program / Semester</th>
+                                            <th>Sessions Attended</th>
+                                            <th>Total Sessions</th>
+                                            <th>Attendance Rate</th>
+                                            <th>Status</th>
+                                            <th>Profile</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="studentPerformanceBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+
+                <!-- Student Profile Modal moved to document body (see bottom of file) --> <!-- History Section -->
+                <div class="content-section" id="historySection">
+                    <!-- Attendance History -->
+                    <section class="section">
+                        <div class="section-header">
+                            <h2><i class="fas fa-history"></i> Attendance History</h2>
+                            <div class="section-actions">
+                                <input type="date" id="historyDate">
+                                <button class="btn btn-outline" id="exportBtn">
+                                    <i class="fas fa-download"></i> Export
+                                </button>
+                            </div>
+                        </div>
+                        <div class="history-table-container">
+                            <table class="attendance-table" id="historyTable">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Session</th>
+                                        <th>Present</th>
+                                        <th>Absent</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="historyTableBody">
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                </div>
+
+                <!-- Admin Section (Dashboard) -->
+                <div class="content-section" id="adminSection">
+                    <section class="section">
+                        <div class="section-header">
+                            <h2><i class="fas fa-user-shield"></i> University Management System</h2>
+                            <div class="section-actions">
+                                <button class="btn btn-outline" id="openTeacherMgmtBtn">
+                                    <i class="fas fa-users-cog"></i> Teacher Management (Modal)
+                                </button>
+                                <button class="btn btn-outline" id="viewAllCoursesBtnTop" title="View All Courses">
+                                    <i class="fas fa-book"></i> View All Courses
+                                </button>
+                                <button class="btn btn-outline" id="viewAllTeachersBtnTop" title="View All Teachers">
+                                    <i class="fas fa-user-tie"></i> View All Teachers
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="admin-grid"
+                            style="display:grid;grid-template-columns:repeat(2,minmax(280px,1fr));gap:1rem;">
+                            <!-- Introduce Department -->
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3><i class="fas fa-building"></i> Introduce Department</h3>
+                                </div>
+                                <div class="card-content">
+                                    <div class="input-group">
+                                        <label for="adminDeptName">Department Name</label>
+                                        <input type="text" id="adminDeptName" placeholder="e.g., Computer Science">
+                                    </div>
+                                    <button class="btn btn-primary" id="createDeptBtn"><i class="fas fa-plus"></i> Add
+                                        Department</button>
+                                </div>
+                            </div>
+
+                            <!-- Introduce Programs -->
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3><i class="fas fa-layer-group"></i> Introduce Programs</h3>
+                                </div>
+                                <div class="card-content">
+                                    <div class="input-group">
+                                        <label for="adminProgramDept">Select Department</label>
+                                        <select id="adminProgramDept">
+                                            <option value="">Select department...</option>
+                                        </select>
+                                    </div>
+                                    <div class="input-group">
+                                        <label for="adminProgramName">Program Name</label>
+                                        <input type="text" id="adminProgramName" placeholder="e.g., B.Tech CSE">
+                                    </div>
+                                    <button class="btn btn-primary" id="createProgramBtn"><i class="fas fa-plus"></i>
+                                        Add Program</button>
+                                </div>
+                            </div>
+
+                            <!-- Introduce Courses -->
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3><i class="fas fa-book"></i> Introduce Courses</h3>
+                                </div>
+                                <div class="card-content">
+                                    <div class="input-group">
+                                        <label for="adminCourseDept">Select Department</label>
+                                        <select id="adminCourseDept">
+                                            <option value="">Select department...</option>
+                                        </select>
+                                    </div>
+                                    <div class="input-group">
+                                        <label for="adminCourseProgram">Select Program</label>
+                                        <select id="adminCourseProgram">
+                                            <option value="">Select program...</option>
+                                        </select>
+                                    </div>
+                                    <div class="input-group">
+                                        <label for="adminCourseSemester">Semester</label>
+                                        <select id="adminCourseSemester">
+                                            <option value="">Select semester...</option>
+                                            <option value="1">1</option>
+                                            <option value="2">2</option>
+                                            <option value="3">3</option>
+                                            <option value="4">4</option>
+                                            <option value="5">5</option>
+                                            <option value="6">6</option>
+                                            <option value="7">7</option>
+                                            <option value="8">8</option>
+                                        </select>
+                                    </div>
+                                    <div class="input-group">
+                                        <label for="adminCourseName">Course Name</label>
+                                        <input type="text" id="adminCourseName" placeholder="e.g., Data Structures">
+                                    </div>
+                                    <button class="btn btn-primary" id="createCourseBtn"><i class="fas fa-plus"></i> Add
+                                        Course</button>
+                                </div>
+                            </div>
+
+                            <!-- Map Students -->
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3><i class="fas fa-user-graduate"></i> Map Students</h3>
+                                </div>
+                                <div class="card-content">
+                                    <div class="input-group">
+                                        <label for="mapDept">Department</label>
+                                        <select id="mapDept">
+                                            <option value="">Select department...</option>
+                                        </select>
+                                    </div>
+                                    <div class="input-group">
+                                        <label for="mapProgram">Program</label>
+                                        <select id="mapProgram">
+                                            <option value="">Select program...</option>
+                                        </select>
+                                    </div>
+                                    <div class="input-group">
+                                        <label for="mapSemester">Semester</label>
+                                        <select id="mapSemester">
+                                            <option value="">Select semester...</option>
+                                            <option value="1">1</option>
+                                            <option value="2">2</option>
+                                            <option value="3">3</option>
+                                            <option value="4">4</option>
+                                            <option value="5">5</option>
+                                            <option value="6">6</option>
+                                            <option value="7">7</option>
+                                            <option value="8">8</option>
+                                        </select>
+                                    </div>
+                                    <div class="input-group">
+                                        <label for="mapStudentsFile">Upload Excel (.xlsx)</label>
+                                        <input type="file" id="mapStudentsFile" accept=".xlsx,.xls" />
+                                    </div>
+                                    <button class="btn btn-primary" id="uploadStudentsBtn"><i class="fas fa-upload"></i>
+                                        Upload & Map</button>
+                                    <p id="mapStudentsStatus" style="margin-top:0.5rem;color:#666;"></p>
+                                </div>
+                            </div>
+
+                            <!-- Add Teachers and map to course -->
+                            <div class="card" style="grid-column:1/-1;">
+                                <div class="card-header">
+                                    <h3><i class="fas fa-chalkboard-teacher"></i> Add Teachers</h3>
+                                </div>
+                                <div class="card-content">
+                                    <div class="form-row">
+                                        <div class="input-group">
+                                            <label for="teacherDept">Department</label>
+                                            <select id="teacherDept">
+                                                <option value="">Select department...</option>
+                                            </select>
+                                        </div>
+                                        <div class="input-group">
+                                            <label for="teacherProgram">Program</label>
+                                            <select id="teacherProgram">
+                                                <option value="">Select program...</option>
+                                            </select>
+                                        </div>
+                                        <div class="input-group">
+                                            <label for="teacherSemester">Semester</label>
+                                            <select id="teacherSemester">
+                                                <option value="">Select semester...</option>
+                                                <option value="1">1</option>
+                                                <option value="2">2</option>
+                                                <option value="3">3</option>
+                                                <option value="4">4</option>
+                                                <option value="5">5</option>
+                                                <option value="6">6</option>
+                                                <option value="7">7</option>
+                                                <option value="8">8</option>
+                                            </select>
+                                        </div>
+                                        <div class="input-group">
+                                            <label for="teacherCourse">Course</label>
+                                            <select id="teacherCourse">
+                                                <option value="">Select course...</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="input-group">
+                                            <label for="teacherUserId">Teacher User ID</label>
+                                            <input type="text" id="teacherUserId" placeholder="e.g., t123">
+                                        </div>
+                                        <div class="input-group">
+                                            <label for="teacherName">Teacher Name</label>
+                                            <input type="text" id="teacherName" placeholder="e.g., Jane Doe">
+                                        </div>
+                                    </div>
+                                    <button class="btn btn-primary" id="addTeacherToCourseBtn"><i
+                                            class="fas fa-plus"></i> Map Teacher to Course</button>
+                                    <p style="color:#666;margin-top:0.5rem;">If the user ID does not exist, the teacher
+                                        will be created with temporary password CHANGE_ME.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Admin: Courses Management Page -->
+                <div class="content-section" id="adminCoursesSection">
+                    <section class="section">
+                        <div class="section-header">
+                            <h2><i class="fas fa-book"></i> Courses Management</h2>
+                            <div class="section-actions">
+                                <button class="btn btn-outline" id="viewAllCoursesBtn"
+                                    title="View All Enrolled Courses">
+                                    <i class="fas fa-list"></i> View All Courses
+                                </button>
+                            </div>
+                        </div>
+                        <div class="table-container">
+                            <table class="analytics-table" id="adminCoursesTable">
+                                <thead></thead>
+                                <tbody id="adminCoursesBody"></tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Admin: Teachers Management Page -->
+                <div class="content-section" id="adminTeachersSection">
+                    <section class="section">
+                        <div class="section-header">
+                            <h2><i class="fas fa-user-tie"></i> Teacher Management</h2>
+                            <div class="section-actions">
+                                <button class="btn btn-outline" id="viewAllTeachersBtn"
+                                    title="View All Enrolled Teachers">
+                                    <i class="fas fa-list"></i> View All Teachers
+                                </button>
+                            </div>
+                        </div>
+                        <div class="table-container">
+                            <table class="analytics-table" id="adminTeachersTable">
+                                <thead></thead>
+                                <tbody id="adminTeachersBody"></tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Admin: Attendance Management Page -->
+                <div class="content-section" id="adminAttendanceSection">
+                    <section class="section">
+                        <div class="section-header">
+                            <h2><i class="fas fa-user-check"></i> Attendance Management</h2>
+                            <div class="section-actions">
+                                <button class="btn btn-outline" id="viewAttendanceBtn"
+                                    title="View & Filter by Attendance">
+                                    <i class="fas fa-filter"></i> View & Filter
+                                </button>
+                            </div>
+                        </div>
+                        <div class="table-container">
+                            <table class="analytics-table" id="adminAttendanceTable">
+                                <thead></thead>
+                                <tbody id="adminAttendanceBody"></tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+
+            </main>
+        </div>
+
+        <!-- Professional Enterprise Footer -->
+        <footer id="footer" class="footer footer-expanded">
+            <!-- Mini strip footer: small horizontal bar with key links -->
+            <div class="footer-mini">
+                <div class="footer-mini-inner">
+                    <div class="footer-mini-brand">
+                        <div class="mini-logo"><i class="fas fa-graduation-cap"></i></div>
+                        <div class="mini-title">Yes Sir</div>
+                    </div>
+                    <div class="footer-mini-nav">
+                        <a href="#">Company</a>
+                        <span class="separator">•</span>
+                        <a href="#">Help</a>
+                        <span class="separator">•</span>
+                        <a href="#">About Us</a>
+                        <span class="separator">•</span>
+                        <a href="#">API Documentation</a>
+                    </div>
+                    <div class="footer-mini-social">
+                        <a href="#" aria-label="GitHub" title="GitHub"><i class="fab fa-github"></i></a>
+                        <a href="#" aria-label="YouTube" title="YouTube"><i class="fab fa-youtube"></i></a>
+                        <a href="#" aria-label="LinkedIn" title="LinkedIn"><i class="fab fa-linkedin"></i></a>
+                        <a href="#" aria-label="Twitter" title="Twitter"><i class="fab fa-twitter"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-content">
+                <!-- Compact footer intentionally hides long link grids. If you later want the full grid, add class 'footer-expanded' on body or footer and I'll wire it. -->
+                <div class="footer-brand">
+                    <a href="#" class="footer-logo-link" aria-label="Yes Sir Home">
+                        <div class="footer-logo">
+                            <div class="footer-logo-icon">
+                                <i class="fas fa-graduation-cap"></i>
+                            </div>
+                            <div class="footer-brand-text">
+                                <h3>Yes Sir</h3>
+                                <p>Advanced Attendance Management</p>
+                            </div>
+                        </div>
+                    </a>
+                    <div class="footer-social">
+                        <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin"></i></a>
+                        <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+                        <a href="#" aria-label="GitHub"><i class="fab fa-github"></i></a>
+                        <a href="#" aria-label="Email"><i class="far fa-envelope"></i></a>
+                    </div>
+                </div>
+                <div class="footer-links">
+                    <div class="footer-section">
+                        <h4>Product</h4>
+                        <ul>
+                            <li><a href="#">Features</a></li>
+                            <li><a href="#">Voice Recognition</a></li>
+                            <li><a href="#">Analytics</a></li>
+                            <li><a href="#">Integrations</a></li>
+                            <li><a href="#">API Documentation</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-section">
+                        <h4>Resources</h4>
+                        <ul>
+                            <li><a href="#">Help Center</a></li>
+                            <li><a href="#">User Guide</a></li>
+                            <li><a href="#">Video Tutorials</a></li>
+                            <li><a href="#">System Status</a></li>
+                            <li><a href="#">Release Notes</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-section">
+                        <h4>Company</h4>
+                        <ul>
+                            <li><a href="#">About Us</a></li>
+                            <li><a href="#">Contact</a></li>
+                            <li><a href="#">Careers</a></li>
+                            <li><a href="#">Partners</a></li>
+                            <li><a href="#">Press Kit</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-section">
+                        <h4>Legal</h4>
+                        <ul>
+                            <li><a href="#">Privacy Policy</a></li>
+                            <li><a href="#">Terms of Service</a></li>
+                            <li><a href="#">Data Processing</a></li>
+                            <li><a href="#">Cookie Policy</a></li>
+                            <li><a href="#">Compliance</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <div class="footer-bottom-content center">
+                    <div class="brand-inline">
+                        <span class="brand-icon"><i class="fas fa-graduation-cap"></i></span>
+                        <span class="brand-text">Yes Sir</span>
+                    </div>
+                    <div class="footeropyright">
+                        <p>©AlgoBreakers. | 2025 | All rights reserved</p>
+                    </div>
+                </div>
+            </div>
+        </footer>
+
+        <!-- Generic Admin List Modal -->
+        <div class="modal" id="adminListModal">
+            <div class="modal-content admin-modal">
+                <div class="modal-header">
+                    <h3 id="adminListTitle">List</h3>
+                    <button class="modal-close" id="closeAdminListModal"><i class="fas fa-times"></i></button>
+                </div>
+                <div class="admin-content">
+                    <div id="adminListToolbar" style="margin-bottom:0.5rem;"></div>
+                    <div class="table-container">
+                        <table class="admin-table" id="adminListTable">
+                            <thead id="adminListThead"></thead>
+                            <tbody id="adminListTbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Teacher Profile Modal -->
+        <div class="modal" id="profileModal">
+            <div class="modal-content profile-modal">
+                <div class="modal-header">
+                    <h3>Teacher Profile</h3>
+                    <button class="modal-close" id="closeProfileModal">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="profile-content">
+                    <div class="profile-avatar">
+                        <div class="avatar-circle">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <h4 id="profileName">Teacher Name</h4>
+                        <p id="profileDepartment">Department</p>
+                    </div>
+                    <form id="profileForm">
+                        <div class="profile-form-section">
+                            <h5>Personal Information</h5>
+                            <div class="form-row">
+                                <div class="input-group">
+                                    <label for="profileNameInput">Full Name</label>
+                                    <input type="text" id="profileNameInput" name="name" required>
+                                </div>
+                                <div class="input-group">
+                                    <label for="modalProfileEmail">Email Address</label>
+                                    <input type="email" id="modalProfileEmail" name="email">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="input-group">
+                                    <label for="modalProfilePhone">Phone Number</label>
+                                    <input type="tel" id="modalProfilePhone" name="phone">
+                                </div>
+                                <div class="input-group">
+                                    <label for="profileDepartmentInput">Department</label>
+                                    <input type="text" id="profileDepartmentInput" name="department">
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label for="modalProfileSubject">Subject/Specialization</label>
+                                <input type="text" id="modalProfileSubject" name="subject">
+                            </div>
+                        </div>
+                        <div class="profile-stats">
+                            <h5>Teaching Statistics</h5>
+                            <div class="stats-grid">
+                                <div class="stat-card">
+                                    <span class="stat-number" id="profileSessions">0</span>
+                                    <span class="stat-label">Sessions Conducted</span>
+                                </div>
+                                <div class="stat-card">
+                                    <span class="stat-number" id="profileAttendance">0</span>
+                                    <span class="stat-label">Attendance Records</span>
+                                </div>
+                                <div class="stat-card">
+                                    <span class="stat-number" id="profilePresent">0</span>
+                                    <span class="stat-label">Students Present</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-actions">
+                            <button type="button" class="btn btn-outline" id="cancelProfileBtn">Cancel</button>
+                            <button type="submit" class="btn btn-primary">Update Profile</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- University Details Modal (read-only for teachers) -->
+        <div class="modal" id="universityDetailsModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3><i class="fas fa-university"></i> University Details</h3>
+                    <button class="modal-close" id="closeUniversityDetails"><i class="fas fa-times"></i></button>
+                </div>
+                <form style="padding:1.25rem 2rem 2rem 2rem;">
+                    <div style="display:grid;grid-template-columns: 1fr 2fr;gap:1rem;align-items:center;">
+                        <div class="uni-avatar-preview" id="uniDetailAvatar" style="margin:auto;"><i
+                                class="fas fa-university"></i></div>
+                        <div>
+                            <div class="input-group" style="margin-bottom:0.5rem;">
+                                <label>Name</label>
+                                <input class="admin-input" id="uniDetailName" disabled />
+                            </div>
+                            <div class="input-group" style="margin-bottom:0.5rem;">
+                                <label>Tagline</label>
+                                <input class="admin-input" id="uniDetailTagline" disabled />
+                            </div>
+                            <div class="input-group" style="margin-bottom:0.5rem;">
+                                <label>Email</label>
+                                <input class="admin-input" id="uniDetailEmail" disabled />
+                            </div>
+                            <div class="input-group" style="margin-bottom:0.5rem;">
+                                <label>Phone</label>
+                                <input class="admin-input" id="uniDetailPhone" disabled />
+                            </div>
+                            <div class="input-group" style="margin-bottom:0.5rem;">
+                                <label>Website</label>
+                                <input class="admin-input" id="uniDetailWebsite" disabled />
+                            </div>
+                            <div class="input-group">
+                                <label>Address</label>
+                                <textarea class="admin-input" id="uniDetailAddress" rows="2" disabled></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-actions" style="justify-content:flex-end;">
+                        <button type="button" class="btn btn-primary" id="closeUniversityDetails2">Close</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Admin Panel Modal -->
+        <div class="modal" id="adminModal">
+            <div class="modal-content admin-modal">
+                <div class="modal-header">
+                    <h3>Admin Panel</h3>
+                    <button class="modal-close" id="closeAdminModal">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="admin-content">
+                    <div class="admin-tabs">
+                        <button class="tab-btn active" data-tab="teachers">Teachers</button>
+                        <button class="tab-btn" data-tab="system">System</button>
+                    </div>
+
+                    <!-- Teachers Tab -->
+                    <div class="tab-content active" id="teachersTab">
+                        <div class="tab-header">
+                            <h4>Teacher Management</h4>
+                            <button class="btn btn-primary" id="addTeacherBtn">
+                                <i class="fas fa-plus"></i> Add New Teacher
+                            </button>
+                        </div>
+                        <div class="teachers-table-container">
+                            <table class="admin-table" id="teachersTable">
+                                <thead>
+                                    <tr>
+                                        <th>Teacher ID</th>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Department</th>
+                                        <th>Sessions</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="teachersTableBody">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- System Tab -->
+                    <div class="tab-content" id="systemTab">
+                        <div class="system-info">
+                            <h4>System Information</h4>
+                            <div class="info-grid">
+                                <div class="info-card">
+                                    <i class="fas fa-database"></i>
+                                    <h5>Database Status</h5>
+                                    <p>Connected</p>
+                                </div>
+                                <div class="info-card">
+                                    <i class="fas fa-users"></i>
+                                    <h5>Total Teachers</h5>
+                                    <p id="totalTeachersCount">0</p>
+                                </div>
+                                <div class="info-card">
+                                    <i class="fas fa-graduation-cap"></i>
+                                    <h5>Total Students</h5>
+                                    <p id="totalStudentsCount">0</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="admin-tools" style="margin-top: 1.5rem;">
+                            <h4>Database Tools</h4>
+                            <p style="color:#666;margin-bottom:0.75rem;">Admin-only operations. These actions are
+                                irreversible.</p>
+                            <div class="tools-grid" style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                                <button class="btn btn-outline" id="seedClassesBtn">
+                                    <i class="fas fa-layer-group"></i> Reset Classes to Class 1–12
+                                </button>
+                                <button class="btn btn-outline" id="clearAttendanceBtn">
+                                    <i class="fas fa-trash"></i> Delete All Attendance
+                                </button>
+                                <button class="btn btn-primary" id="resetDatabaseBtn"
+                                    style="background: #e53e3e; border-color: #e53e3e;">
+                                    <i class="fas fa-exclamation-triangle"></i> Reset Entire Database
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Teacher Modal -->
+        <div class="modal" id="addTeacherModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Register New Teacher</h3>
+                    <button class="modal-close" id="closeAddTeacherModal">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <form id="addTeacherForm">
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label for="newTeacherId">Teacher ID</label>
+                            <input type="text" id="newTeacherId" name="id" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="newTeacherName">Full Name</label>
+                            <input type="text" id="newTeacherName" name="name" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label for="newTeacherEmail">Email Address</label>
+                            <input type="email" id="newTeacherEmail" name="email">
+                        </div>
+                        <div class="input-group">
+                            <label for="newTeacherPhone">Phone Number</label>
+                            <input type="tel" id="newTeacherPhone" name="phone">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label for="newTeacherDepartment">Department</label>
+                            <input type="text" id="newTeacherDepartment" name="department">
+                        </div>
+                        <div class="input-group">
+                            <label for="newTeacherSubject">Subject</label>
+                            <input type="text" id="newTeacherSubject" name="subject">
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="newTeacherPassword">Password</label>
+                        <input type="password" id="newTeacherPassword" name="password" required>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-outline" id="cancelAddTeacherBtn">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Register Teacher</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Add Student Modal -->
+        <div class="modal" id="addStudentModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Add New Student</h3>
+                    <button class="modal-close" id="closeStudentModal">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <form id="addStudentForm">
+                    <div class="input-group">
+                        <label for="studentRollNumber">Roll Number</label>
+                        <input type="number" id="studentRollNumber" name="rollNumber" required min="1">
+                    </div>
+                    <div class="input-group">
+                        <label for="studentName">Full Name</label>
+                        <input type="text" id="studentName" name="name" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="studentClass">Class</label>
+                        <select id="studentClass" name="class" required>
+                            <option value="">Select Class</option>
+                        </select>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-outline" id="cancelStudentBtn">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Add Student</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Toast Notifications -->
+        <div class="toast-container" id="toastContainer"></div>
+    </div>
+
+    <script src="script.js?v=2025-09-23-2"></script>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════ -->
+    <!-- Student Profile Modal — must be a direct child of body so z-index      -->
+    <!-- works above ALL fixed headers/navbars (no CSS stacking context trap)   -->
+    <!-- ═══════════════════════════════════════════════════════════════════════ -->
+    <div id="studentProfileModal"
+        style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:999999;background:rgba(0,0,0,0.65);overflow-y:auto;">
+        <div
+            style="background:#fff;max-width:820px;margin:70px auto 40px;border-radius:20px;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,0.3);">
+            <!-- Modal Header -->
+            <div id="studentProfileHeader"
+                style="background:linear-gradient(135deg,#4f46e5,#7c3aed);padding:2rem;color:#fff;display:flex;justify-content:space-between;align-items:flex-start;">
+                <div>
+                    <h2 id="studentProfileName" style="margin:0 0 0.4rem;font-size:1.6rem;"></h2>
+                    <div id="studentProfileMeta" style="opacity:0.85;font-size:0.9rem;line-height:1.8;"></div>
+                </div>
+                <button onclick="document.getElementById('studentProfileModal').style.display='none'"
+                    style="background:rgba(255,255,255,0.2);border:none;color:#fff;border-radius:50%;width:38px;height:38px;cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div style="padding:1.5rem;">
+                <!-- Stats row -->
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.5rem;">
+                    <div
+                        style="background:linear-gradient(135deg,#ecfdf5,#d1fae5);border-radius:14px;padding:1.2rem;text-align:center;">
+                        <div id="modalAttendanceRate" style="font-size:2.2rem;font-weight:800;color:#059669;">-</div>
+                        <div style="font-size:0.8rem;color:#065f46;font-weight:600;">ATTENDANCE RATE</div>
+                    </div>
+                    <div
+                        style="background:linear-gradient(135deg,#eff6ff,#dbeafe);border-radius:14px;padding:1.2rem;text-align:center;">
+                        <div id="modalPresentCount" style="font-size:2.2rem;font-weight:800;color:#2563eb;">-</div>
+                        <div style="font-size:0.8rem;color:#1e40af;font-weight:600;">SESSIONS PRESENT</div>
+                    </div>
+                    <div
+                        style="background:linear-gradient(135deg,#fef2f2,#fee2e2);border-radius:14px;padding:1.2rem;text-align:center;">
+                        <div id="modalAbsentCount" style="font-size:2.2rem;font-weight:800;color:#dc2626;">-</div>
+                        <div style="font-size:0.8rem;color:#991b1b;font-weight:600;">SESSIONS ABSENT</div>
+                    </div>
+                </div>
+                <!-- Risk Badge -->
+                <div id="studentRiskBadge"
+                    style="display:none;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:0.75rem 1rem;margin-bottom:1.5rem;color:#dc2626;font-weight:600;">
+                    <i class="fas fa-exclamation-triangle"></i> <span id="studentRiskText"></span>
+                </div>
+                <!-- Per-Course Attendance -->
+                <div style="margin-bottom:1.5rem;">
+                    <h4 style="margin-bottom:0.75rem;"><i class="fas fa-book-open"></i> Attendance by Course</h4>
+                    <div id="modalPerCourse">
+                        <div style="color:#888;font-size:0.9rem;">Loading...</div>
+                    </div>
+                </div>
+                <!-- Monthly Trend -->
+                <div style="margin-bottom:1.5rem;">
+                    <h4 style="margin-bottom:0.75rem;"><i class="fas fa-chart-line"></i> Monthly Attendance Trend</h4>
+                    <div id="modalMonthlyTrend"
+                        style="display:flex;gap:0.5rem;align-items:flex-end;height:80px;padding:0.5rem 0;overflow-x:auto;">
+                    </div>
+                </div>
+                <!-- Recent History -->
+                <div>
+                    <h4 style="margin-bottom:0.75rem;"><i class="fas fa-history"></i> Recent Sessions</h4>
+                    <div id="modalRecentHistory"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>
